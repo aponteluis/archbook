@@ -1,9 +1,9 @@
 configuration {
     modi: "drun";
     show-icons: false;
-    display-drun: "RUN";
+    display-drun: "󰍉";
     drun-display-format: "{name}";
-    font: "JetBrainsMono Nerd Font 8";
+    font: "JetBrainsMono Nerd Font 9";
 }
 
 * {
@@ -16,9 +16,9 @@ configuration {
 }
 
 window {
-    width: 360px;
+    width: 340px;
     border: 1px;
-    border-color: #a3c8e8;
+    border-color: #262626;
     background-color: #111111;
 }
 
@@ -27,39 +27,45 @@ mainbox {
 }
 
 inputbar {
-    padding: 6px 8px;
-    background-color: #222222;
-    border: 0px 0px 1px 0px;
-    border-color: #262626;
+    padding: 8px 10px;
+    background-color: #1a1a1a;
     children: [prompt, entry];
 }
 
 prompt {
-    text-color: #a3c8e8;
+    background-color: #1a1a1a;
+    text-color: #b8bec6;
     padding: 0px 8px 0px 0px;
 }
 
 entry {
+    background-color: #1a1a1a;
     text-color: #ffffff;
     placeholder: "Search...";
     placeholder-color: #555555;
 }
 
 listview {
-    lines: 8;
+    lines: 7;
     columns: 1;
-    fixed-height: true;
+    fixed-height: false;
+    padding: 4px 0px;
 }
 
-element {
-    padding: 5px 8px;
+element,
+element.normal.normal,
+element.alternate.normal {
+    padding: 6px 10px;
     background-color: #111111;
-    text-color: #cccccc;
+    text-color: #888888;
 }
 
-element selected.normal {
-    background-color: #222222;
-    text-color: #ffffff;
-    border: 1px;
-    border-color: #a3c8e8;
+element.selected.normal {
+    background-color: #1a1a1a;
+    text-color: #b8bec6;
+}
+
+element-text {
+    background-color: inherit;
+    text-color: inherit;
 }

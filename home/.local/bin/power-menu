@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+choice=$(printf "󰌾  Lock\n󰤄  Suspend\n󰍃  Logout\n󰜉  Reboot\n󰐥  Power Off" | rofi -dmenu -i -p "󰐥" -l 5)
+
+case "$choice" in
+    *Lock)
+        exec swaylock -f -c 111111 --ring-color 262626 --key-hl-color b8bec6 --bs-hl-color cc6666 --inside-color 111111 --line-color 262626 --text-color cccccc --indicator-radius 36 --indicator-thickness 2
+        ;;
+    *Suspend) systemctl suspend ;;
+    *Logout) swaymsg exit ;;
+    *Reboot) systemctl reboot ;;
+    *"Power Off") systemctl poweroff ;;
+esac

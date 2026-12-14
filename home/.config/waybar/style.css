@@ -34,7 +34,7 @@ tooltip {
 
 #workspaces button.focused {
     background-color: #111111;
-    color: #a3c8e8;
+    color: #b8bec6;
     font-weight: bold;
 }
 
@@ -52,7 +52,7 @@ tooltip {
 #scratchpad {
     padding: 0 5px;
     background-color: #111111;
-    color: #a3c8e8;
+    color: #b8bec6;
 }
 
 #window {
@@ -82,7 +82,7 @@ tooltip {
 }
 
 #wireplumber.bluetooth {
-    color: #a3c8e8;
+    color: #b8bec6;
 }
 
 #network.disconnected,
@@ -109,5 +109,5 @@ tooltip {
 }
 
 #clock {
-    color: #a3c8e8;
+    color: #b8bec6;
 }

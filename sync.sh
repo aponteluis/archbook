@@ -19,6 +19,7 @@ HOME_FILES=(
     ".local/bin/sysdump"
     ".local/bin/verify-archbook"
     ".local/bin/audio-cycle"
+    ".local/bin/power-menu"
 )
 
 # 2. System, kernel, boot & power configs (absolute paths)

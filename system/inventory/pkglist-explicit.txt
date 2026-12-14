@@ -42,6 +42,7 @@ slurp
 sof-firmware
 sudo
 sway
+swaybg
 swayidle
 swaylock
 thermald

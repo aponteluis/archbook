@@ -113,7 +113,7 @@
                 "months": "<span color='#cccccc'><b>{}</b></span>",
                 "days": "<span color='#cccccc'>{}</span>",
                 "weekdays": "<span color='#888888'><b>{}</b></span>",
-                "today": "<span color='#a3c8e8'><b><u>{}</u></b></span>"
+                "today": "<span color='#b8bec6'><b><u>{}</u></b></span>"
             }
         },
         "actions": {
