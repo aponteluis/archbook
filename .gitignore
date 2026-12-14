@@ -1,0 +1,6 @@
+*.bak
+*.swp
+*~
+.DS_Store
+archbook_verify*.md
+boot_check.txt

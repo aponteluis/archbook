@@ -1,0 +1,10 @@
+# Static information about the filesystems.
+# See fstab(5) for details.
+
+# <file system> <dir> <type> <options> <dump> <pass>
+# /dev/mmcblk0p2
+UUID=6a11b66d-4364-4ef4-b1b7-9c0734bda812	/         	ext4      	rw,noatime	0 1
+
+# /dev/mmcblk0p1
+UUID=8079-058E      	/boot     	vfat      	rw,relatime,fmask=0177,dmask=0077,codepage=437,iocharset=ascii,shortname=mixed,utf8,errors=remount-ro	0 2
+

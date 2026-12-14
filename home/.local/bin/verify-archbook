@@ -1,0 +1,197 @@
+#!/usr/bin/env bash
+
+OUT="$HOME/archbook_verify.md"
+
+status_tag() {
+    local cond="$1"
+    if [ "$cond" = "ok" ]; then
+        echo "[OK]"
+    elif [ "$cond" = "warn" ]; then
+        echo "[WARN]"
+    else
+        echo "[FAIL]"
+    fi
+}
+
+check_unit() {
+    local scope="$1" unit="$2" want_enabled="$3" want_active="$4"
+    local en act flag=""
+    [ "$scope" = "user" ] && flag="--user"
+    en=$(systemctl$flag is-enabled "$unit" 2>/dev/null || true)
+    act=$(systemctl$flag is-active "$unit" 2>/dev/null || true)
+    [ -z "$en" ] && en="not-found"
+    [ -z "$act" ] && act="inactive"
+
+    local res="ok"
+    if [ "$want_enabled" != "any" ] && [ "$en" != "$want_enabled" ]; then res="fail"; fi
+    if [ "$want_active" != "any" ] && [ "$act" != "$want_active" ]; then res="fail"; fi
+    printf "%-6s %-40s enabled=%-12s active=%s\n" "$(status_tag "$res")" "$unit" "$en" "$act"
+}
+
+{
+echo "# Archbook Verification Report"
+echo "- **Date:** $(date '+%Y-%m-%d %H:%M:%S %Z')"
+echo "- **Kernel:** $(uname -r)"
+echo ""
+
+echo "## 1. Services & System Health"
+echo '```text'
+check_unit system thermald.service enabled active
+check_unit system tlp.service enabled active
+check_unit system systemd-networkd-wait-online.service disabled inactive
+check_unit system fstrim.timer enabled active
+check_unit system paccache.timer enabled active
+check_unit system earlyoom.service enabled active
+check_unit system bluetooth.service any any
+echo "--- Failed System Units ---"
+sys_fail=$(systemctl --failed --no-legend 2>/dev/null)
+echo "${sys_fail:-None}"
+echo "--- Failed User Units ---"
+usr_fail=$(systemctl --user --failed --no-legend 2>/dev/null)
+echo "${usr_fail:-None}"
+echo '```'
+echo ""
+
+echo "## 2. Memory, ZRAM & Kernel VM Tuning"
+echo '```text'
+for key in vm.swappiness vm.page-cluster vm.watermark_boost_factor vm.watermark_scale_factor vm.dirty_background_ratio vm.dirty_ratio; do
+    printf "%-30s = %s\n" "$key" "$(sysctl -n "$key" 2>/dev/null || echo 'N/A')"
+done
+echo "--- /etc/sysctl.d/ custom files ---"
+ls -1 /etc/sysctl.d/ 2>/dev/null || echo "None"
+echo "--- zramctl ---"
+zramctl 2>/dev/null || echo "N/A"
+echo "--- /etc/systemd/zram-generator.conf ---"
+cat /etc/systemd/zram-generator.conf 2>/dev/null || echo "Missing"
+echo "--- free -h ---"
+free -h
+echo '```'
+echo ""
+
+echo "## 3. CPU Power, TLP & Storage Scheduler"
+echo '```text'
+read_sys() { [ -r "$1" ] && cat "$1" || echo "N/A"; }
+echo "scaling_driver:     $(read_sys /sys/devices/system/cpu/cpu0/cpufreq/scaling_driver)"
+echo "scaling_governor:   $(read_sys /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor)"
+echo "epp:                $(read_sys /sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference)"
+echo "no_turbo:           $(read_sys /sys/devices/system/cpu/intel_pstate/no_turbo)"
+echo "hwp_dynamic_boost:  $(read_sys /sys/devices/system/cpu/intel_pstate/hwp_dynamic_boost)"
+echo "mmcblk0 scheduler:  $(read_sys /sys/block/mmcblk0/queue/scheduler)"
+echo "hda power_save:     $(read_sys /sys/module/snd_hda_intel/parameters/power_save)"
+echo "rfkill:"
+rfkill -o TYPE,SOFT,HARD,DEVICE 2>/dev/null || echo "N/A"
+echo "--- /etc/tlp.d/ ---"
+tlp_files=(/etc/tlp.d/*.conf)
+if [ -e "${tlp_files[0]}" ]; then
+    for f in "${tlp_files[@]}"; do
+        echo ">>> $f"
+        grep -vE '^\s*(#|$)' "$f" 2>/dev/null || true
+    done
+else
+    echo "No drop-in files in /etc/tlp.d/"
+fi
+echo '```'
+echo ""
+
+echo "## 4. Storage, Boot, Firmware & Journald"
+echo '```text'
+echo "Root mount options: $(findmnt -no OPTIONS / 2>/dev/null)"
+echo "fstab root line:    $(grep -E '\s/\s' /etc/fstab 2>/dev/null || echo 'N/A')"
+echo "Disk usage:"
+df -h / /boot
+echo "--- Journald ---"
+journalctl --disk-usage 2>/dev/null || echo "N/A"
+for f in /etc/systemd/journald.conf.d/*.conf; do
+    [ -e "$f" ] && { echo ">>> $f"; cat "$f"; }
+done
+echo "--- Installed linux-firmware packages ---"
+pacman -Qq 2>/dev/null | grep -E '^linux-firmware|^sof-firmware' || echo "None"
+echo "--- mkinitcpio active HOOKS & COMPRESSION ---"
+grep -E '^(HOOKS|COMPRESSION|MODULES)=' /etc/mkinitcpio.conf 2>/dev/null || echo "N/A"
+echo '```'
+echo ""
+
+echo "## 5. Wayland Session, Sway, Daemons & GTK"
+echo '```text'
+echo "--- systemd --user Wayland env ---"
+systemctl --user show-environment 2>/dev/null | grep -E '^(WAYLAND_DISPLAY|XDG_CURRENT_DESKTOP|XDG_SESSION_TYPE|DISPLAY)=' || echo "Not exported"
+echo "--- Running desktop processes ---"
+echo "Xwayland:   $(pgrep -c Xwayland 2>/dev/null || echo 0)"
+echo "foot:       $(pgrep -a foot 2>/dev/null | tr '\n' '; ' || echo 'None')"
+echo "swayidle:   $(pgrep -a swayidle 2>/dev/null || echo 'None')"
+echo "wl-paste:   $(pgrep -a wl-paste 2>/dev/null | tr '\n' '; ' || echo 'None')"
+echo "dunst:      $(pgrep -a dunst 2>/dev/null || echo 'None')"
+echo "portals:    $(pgrep -a xdg-desktop-portal 2>/dev/null | tr '\n' '; ' || echo 'None')"
+
+echo "--- Sway live display & input state ---"
+if [ -n "${SWAYSOCK:-}" ] && command -v swaymsg >/dev/null; then
+    python3 - << 'PY'
+import json, subprocess
+outs = json.loads(subprocess.check_output(["swaymsg", "-t", "get_outputs"]))
+for o in outs:
+    cm = o.get("current_mode", {})
+    print(f"Output {o.get('name')}: {cm.get('width')}x{cm.get('height')} @ {cm.get('refresh',0)/1000:.3f}Hz (scale={o.get('scale')})")
+ins = json.loads(subprocess.check_output(["swaymsg", "-t", "get_inputs"]))
+for i in ins:
+    t = i.get("type")
+    if t == "keyboard" and "AT_Translated" in i.get("identifier", ""):
+        print(f"Keyboard: delay={i.get('repeat_delay')}ms rate={i.get('repeat_rate')}Hz layout={i.get('xkb_active_layout_name')}")
+    elif t in ("touch", "touchpad"):
+        print(f"Input ({t}) {i.get('identifier')}: send_events={i.get('libinput',{}).get('send_events')}")
+PY
+else
+    echo "SWAYSOCK not set (run inside Sway)"
+fi
+
+echo "--- Sway config feature checks ---"
+SWAYCFG="$HOME/.config/sway/config"
+for pat in "config.d" "dbus-update-activation-environment" "foot --server" "footclient" "repeat_delay" "lid:on" "systemctl suspend" "for_window" "max-items"; do
+    match=$(grep -m1 -F "$pat" "$SWAYCFG" 2>/dev/null || true)
+    printf "%-36s -> %s\n" "$pat" "${match:-NOT FOUND}"
+done
+
+echo "--- GTK Dark Theme ---"
+for g in "$HOME/.config/gtk-3.0/settings.ini" "$HOME/.config/gtk-4.0/settings.ini"; do
+    if [ -f "$g" ]; then
+        echo ">>> $g"
+        cat "$g"
+    else
+        echo "MISSING: $g"
+    fi
+done
+echo '```'
+echo ""
+
+echo "## 6. LibreWolf Preferences Check"
+echo '```text'
+lw_found=0
+for prof in "$HOME"/.librewolf/*.default*; do
+    [ -d "$prof" ] || continue
+    lw_found=1
+    echo "Profile: $prof"
+    for jf in "$prof/user.js" "$prof/prefs.js"; do
+        if [ -f "$jf" ]; then
+            echo ">>> $(basename "$jf")"
+            grep -E 'media\.av1\.enabled|dom\.ipc\.processCount|browser\.cache\.(disk|memory)|media\.ffmpeg\.vaapi|gfx\.webrender' "$jf" 2>/dev/null || echo "No matching custom prefs"
+        fi
+    done
+done
+[ "$lw_found" -eq 0 ] && echo "No LibreWolf profile found yet"
+echo '```'
+echo ""
+
+echo "## 7. Boot Errors (Current Boot, Priority <= err)"
+echo '```text'
+errs=$(journalctl -p err -b --no-pager -n 20 2>/dev/null)
+echo "${errs:-None (or journald requires journal group)}"
+echo '```'
+} > "$OUT"
+
+cat "$OUT"
+echo ""
+echo "=========================================="
+echo "Saved report to: $OUT"
+if [ -n "${WAYLAND_DISPLAY:-}" ] && command -v wl-copy >/dev/null; then
+    wl-copy < "$OUT"
+    echo "Copied report to clipboard (Ctrl+V to paste)."
+fi

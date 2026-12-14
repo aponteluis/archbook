@@ -1,0 +1,16 @@
+#
+# This file is parsed by pam_env module
+#
+# Syntax: simple "KEY=VAL" pairs on separate lines
+#
+
+LIBVA_DRIVER_NAME=iHD
+MOZ_ENABLE_WAYLAND=1
+ELECTRON_OZONE_PLATFORM_HINT=auto
+QT_QPA_PLATFORM=wayland;xcb
+GDK_BACKEND=wayland,x11
+SDL_VIDEODRIVER=wayland
+CLUTTER_BACKEND=wayland
+XDG_CURRENT_DESKTOP=sway
+XDG_SESSION_TYPE=wayland
+XDG_SESSION_DESKTOP=sway

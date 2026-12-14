@@ -1,0 +1,144 @@
+#!/usr/bin/env bash
+# Generate a complete Markdown snapshot of the Arch Linux + Sway system
+
+OUT="$HOME/archbook_context.md"
+
+# Refresh sudo timestamp once to read protected /boot files
+sudo -v 2>/dev/null
+
+dump_cmd() {
+    local title="$1"
+    local lang="$2"
+    local cmd="$3"
+    printf "### %s\n\n\`\`\`%s\n" "$title" "$lang" >> "$OUT"
+    eval "$cmd" >> "$OUT" 2>&1 || echo "N/A" >> "$OUT"
+    printf "\`\`\`\n\n" >> "$OUT"
+}
+
+dump_file() {
+    local filepath="$1"
+    local lang="$2"
+    local use_sudo="${3:-false}"
+    printf "### \`%s\`\n\n" "$filepath" >> "$OUT"
+    if [ "$use_sudo" = "true" ]; then
+        if sudo test -f "$filepath"; then
+            printf "\`\`\`%s\n" "$lang" >> "$OUT"
+            sudo cat "$filepath" >> "$OUT"
+            printf "\n\`\`\`\n\n" >> "$OUT"
+        else
+            printf "_File not present on this system._\n\n" >> "$OUT"
+        fi
+    else
+        if [ -f "$filepath" ]; then
+            printf "\`\`\`%s\n" "$lang" >> "$OUT"
+            cat "$filepath" >> "$OUT"
+            printf "\n\`\`\`\n\n" >> "$OUT"
+        else
+            printf "_File not present on this system._\n\n" >> "$OUT"
+        fi
+    fi
+}
+
+cat << HEADER_EOF > "$OUT"
+# Arch Linux + Sway System Context Snapshot
+
+- **Generated:** $(date '+%Y-%m-%d %H:%M:%S %Z')
+- **Host:** $(cat /etc/hostname 2>/dev/null || echo "archbook")
+- **User:** $USER
+
+---
+
+## 1. Hardware, Kernel & Memory
+
+HEADER_EOF
+
+dump_cmd "Kernel & Boot Parameters" "text" "uname -a && echo '--- cmdline ---' && cat /proc/cmdline"
+dump_cmd "CPU Architecture" "text" "lscpu | grep -E 'Model name|CPU\(s\)|Thread|Core|MHz'"
+dump_cmd "RAM, ZRAM & Swap" "text" "free -h && echo '--- zramctl ---' && zramctl && echo '--- swapon ---' && swapon --show"
+dump_cmd "Storage & Partitions" "text" "lsblk -f && echo '--- df ---' && df -h / /boot"
+dump_cmd "PCI Devices & Kernel Drivers" "text" "lspci -k"
+dump_cmd "Intel VA-API Hardware Video Decoding" "text" "LIBVA_DRIVER_NAME=iHD vainfo --display drm 2>/dev/null | grep -E 'Driver version|VAProfile(H264|VP9|HEVC)'"
+
+cat << 'SEC2_EOF' >> "$OUT"
+---
+
+## 2. Bootloader & Filesystems
+
+SEC2_EOF
+
+dump_file "/etc/fstab" "text"
+dump_file "/boot/loader/loader.conf" "ini" "true"
+dump_cmd "systemd-boot Entries (/boot/loader/entries/)" "ini" "sudo head -n 100 /boot/loader/entries/*.conf"
+
+cat << 'SEC3_EOF' >> "$OUT"
+---
+
+## 3. Enabled Services, Network & Audio
+
+SEC3_EOF
+
+dump_cmd "Enabled System Services" "text" "systemctl list-unit-files --state=enabled --no-pager"
+dump_cmd "Enabled User Services" "text" "systemctl --user list-unit-files --state=enabled --no-pager"
+dump_cmd "Network Interfaces & Status" "text" "networkctl status --no-pager"
+dump_cmd "PipeWire / WirePlumber Audio Status" "text" "wpctl status"
+
+cat << 'SEC4_EOF' >> "$OUT"
+---
+
+## 4. Installed Packages & Custom Scripts
+
+SEC4_EOF
+
+dump_cmd "Package Summary" "text" "echo \"Total installed packages: \$(pacman -Q | wc -l)\" && echo \"Explicitly installed: \$(pacman -Qqe | wc -l)\" && echo \"Foreign/AUR packages: \$(pacman -Qqm | wc -l)\""
+dump_cmd "Explicitly Installed Packages with Versions (pacman -Qe)" "text" "pacman -Qe"
+dump_cmd "All Installed Packages & Dependencies (pacman -Q)" "text" "pacman -Q"
+dump_cmd "Foreign / AUR Packages (pacman -Qm)" "text" "pacman -Qm"
+dump_cmd "Custom System & User Scripts (/usr/local/bin & ~/.local/bin)" "text" "ls -la /usr/local/bin ~/.local/bin"
+
+cat << 'SEC5_EOF' >> "$OUT"
+---
+
+## 5. System Configuration Files
+
+SEC5_EOF
+
+dump_file "/etc/environment" "ini"
+dump_file "/etc/systemd/zram-generator.conf" "ini"
+dump_file "/etc/mkinitcpio.conf" "bash"
+dump_file "/etc/vconsole.conf" "ini"
+dump_file "/etc/locale.conf" "ini"
+dump_file "/etc/iwd/main.conf" "ini"
+dump_file "/etc/tlp.conf" "ini"
+
+cat << 'SEC6_EOF' >> "$OUT"
+---
+
+## 6. User Shell & Wayland Desktop Configurations
+
+SEC6_EOF
+
+dump_file "$HOME/.bash_profile" "bash"
+dump_file "$HOME/.bashrc" "bash"
+dump_file "$HOME/.config/sway/config" "ini"
+dump_file "$HOME/.config/waybar/config.jsonc" "jsonc"
+dump_file "$HOME/.config/waybar/style.css" "css"
+dump_file "$HOME/.config/foot/foot.ini" "ini"
+dump_file "$HOME/.config/rofi/config.rasi" "css"
+dump_file "$HOME/.config/dunst/dunstrc" "ini"
+dump_file "$HOME/.config/gtk-3.0/settings.ini" "ini"
+dump_file "$HOME/.config/chromium-flags.conf" "text"
+dump_file "$HOME/.config/brave-flags.conf" "text"
+
+cat << 'SEC7_EOF' >> "$OUT"
+---
+
+## 7. Live Wayland & Sway Runtime State
+
+SEC7_EOF
+
+dump_cmd "XWayland Process Check" "text" "pgrep -a Xwayland || echo 'OK: 0 XWayland processes running'"
+dump_cmd "Sway Version" "text" "swaymsg -t get_version"
+dump_cmd "Sway Outputs (Display)" "json" "swaymsg -t get_outputs"
+dump_cmd "Sway Inputs (Keyboard & Touchpad)" "json" "swaymsg -t get_inputs"
+
+echo "Context snapshot saved to: $OUT"

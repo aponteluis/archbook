@@ -1,0 +1,1 @@
+root=PARTUUID=773a7a89-c148-4c2c-909e-c61a5c276064 rw rootfstype=ext4 quiet loglevel=3 rd.udev.log_level=3 udev.log_level=3
