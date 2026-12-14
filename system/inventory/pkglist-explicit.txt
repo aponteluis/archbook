@@ -13,10 +13,13 @@ foot
 git
 grim
 gst-plugin-pipewire
+gst-plugins-good
 gvfs
 intel-media-driver
 intel-ucode
 iwd
+less
+libayatana-appindicator
 libnotify
 libpulse
 librewolf
@@ -48,6 +51,7 @@ unzip
 vim
 vulkan-intel
 waybar
+webkit2gtk-4.1
 wireplumber
 wl-clipboard
 xdg-desktop-portal-gtk

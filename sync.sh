@@ -18,6 +18,7 @@ HOME_FILES=(
     ".config/xdg-desktop-portal/sway-portals.conf"
     ".local/bin/sysdump"
     ".local/bin/verify-archbook"
+    ".local/bin/audio-cycle"
 )
 
 # 2. System, kernel, boot & power configs (absolute paths)

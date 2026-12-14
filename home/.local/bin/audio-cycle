@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+mapfile -t SINKS < <(
+    wpctl status | awk '
+        /^Audio[[:space:]]*$/ { in_audio=1; next }
+        /^[A-Z]/ && $0 !~ /^Audio[[:space:]]*$/ { in_audio=0 }
+        in_audio && /Sinks:/ { in_sinks=1; next }
+        in_sinks && /Sources:|Filters:|Streams:|Endpoints:/ { in_sinks=0 }
+        in_sinks && /[0-9]+\./ {
+            if (tolower($0) ~ /hdmi|displayport/) next
+            active = ($0 ~ /\*/) ? 1 : 0
+            sub(/^[^0-9]*/, "")
+            id = $1
+            sub(/\.$/, "", id)
+            sub(/^[0-9]+\.[[:space:]]*/, "")
+            sub(/[[:space:]]*\[vol:.*$/, "")
+            gsub(/[[:space:]]+$/, "")
+            print active "\t" id "\t" $0
+        }
+    '
+)
+
+[ "${#SINKS[@]}" -lt 2 ] && exit 0
+
+next_idx=0
+for i in "${!SINKS[@]}"; do
+    if [[ "${SINKS[$i]}" == 1$'\t'* ]]; then
+        next_idx=$(( (i + 1) % ${#SINKS[@]} ))
+        break
+    fi
+done
+
+IFS=$'\t' read -r _ next_id next_name <<< "${SINKS[$next_idx]}"
+wpctl set-default "$next_id"
+notify-send -a "Audio" -u low "Audio Output" "$next_name"

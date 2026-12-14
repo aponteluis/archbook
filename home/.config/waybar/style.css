@@ -2,27 +2,40 @@
     border: none;
     border-radius: 0px;
     font-family: "JetBrainsMono Nerd Font";
-    font-size: 8pt;
+    font-size: 9px;
     min-height: 0;
 }
 
 window#waybar {
     background-color: #111111;
     color: #cccccc;
-    border-bottom: 1px solid #262626;
+}
+
+tooltip {
+    background-color: #161616;
+    color: #cccccc;
+    border: 1px solid #262626;
 }
 
 #workspaces button {
-    padding: 0 7px;
+    padding: 0 5px;
     background-color: #111111;
     color: #555555;
-    border-right: 1px solid #262626;
+    box-shadow: none;
+    text-shadow: none;
+}
+
+#workspaces button:hover {
+    background-color: #111111;
+    color: #cccccc;
+    box-shadow: none;
+    text-shadow: none;
 }
 
 #workspaces button.focused {
-    background-color: #222222;
-    color: #ffffff;
-    border-bottom: 1px solid #a3c8e8;
+    background-color: #111111;
+    color: #a3c8e8;
+    font-weight: bold;
 }
 
 #workspaces button.urgent {
@@ -31,31 +44,59 @@ window#waybar {
 }
 
 #mode {
-    padding: 0 8px;
+    padding: 0 5px;
     background-color: #d0a85c;
     color: #111111;
 }
 
-#window {
-    color: #cccccc;
-    padding: 0 8px;
+#scratchpad {
+    padding: 0 5px;
+    background-color: #111111;
+    color: #a3c8e8;
 }
 
+#window {
+    color: #888888;
+    padding: 0 6px;
+}
+
+#idle_inhibitor,
 #network,
 #wireplumber,
 #backlight,
 #memory,
+#temperature,
 #battery,
 #clock {
-    padding: 0 8px;
+    padding: 0 5px;
     background-color: #111111;
     color: #cccccc;
-    border-left: 1px solid #262626;
+}
+
+#idle_inhibitor {
+    color: #555555;
+}
+
+#idle_inhibitor.activated {
+    color: #d0a85c;
+}
+
+#wireplumber.bluetooth {
+    color: #a3c8e8;
 }
 
 #network.disconnected,
 #wireplumber.muted {
     color: #555555;
+}
+
+#temperature.critical {
+    background-color: #cc6666;
+    color: #111111;
+}
+
+#battery.charging {
+    color: #8fb88f;
 }
 
 #battery.warning {

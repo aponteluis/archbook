@@ -123,6 +123,7 @@ floating_modifier $mod normal
 for_window [window_role="pop-up|bubble|task_dialog|Preferences|dialog"] floating enable
 for_window [app_id="org.gnome.FileRoller"] floating enable
 for_window [title="Picture-in-Picture"] floating enable, sticky enable
+for_window [app_id="waybar-float"] floating enable, resize set 720 420
 
 # Workspaces (1-6 optimized for 12" screen)
 bindsym $mod+1 workspace number 1
