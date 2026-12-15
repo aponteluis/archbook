@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+hz=$(swaymsg -t get_outputs | awk '/"current_mode":/{f=1} f && /"refresh":/{print int($2); exit}')
+
+if [ "${hz:-60000}" -gt 50000 ]; then
+    swaymsg output eDP-1 mode 1366x768@40.043Hz
+    notify-send -a "Display" -u low "Refresh Rate" "40 Hz (Battery)"
+else
+    swaymsg output eDP-1 mode 1366x768@60.060Hz
+    notify-send -a "Display" -u low "Refresh Rate" "60 Hz (Standard)"
+fi

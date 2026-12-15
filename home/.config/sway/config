@@ -133,6 +133,9 @@ mode "resize" {
 }
 bindsym $mod+r mode "resize"
 
+seat seat0 xcursor_theme Adwaita 16
+bindsym $mod+Shift+r exec /home/apo/.local/bin/hz-toggle
+
 bar {
     swaybar_command waybar
 }

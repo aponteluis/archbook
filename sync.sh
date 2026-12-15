@@ -3,7 +3,6 @@ set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# 1. User dotfiles & scripts (relative to $HOME)
 HOME_FILES=(
     ".bash_profile"
     ".bashrc"
@@ -13,6 +12,8 @@ HOME_FILES=(
     ".config/foot/foot.ini"
     ".config/rofi/config.rasi"
     ".config/dunst/dunstrc"
+    ".config/fastfetch/config.jsonc"
+    ".config/cava/config"
     ".config/gtk-3.0/settings.ini"
     ".config/gtk-4.0/settings.ini"
     ".config/xdg-desktop-portal/sway-portals.conf"
@@ -20,9 +21,10 @@ HOME_FILES=(
     ".local/bin/verify-archbook"
     ".local/bin/audio-cycle"
     ".local/bin/power-menu"
+    ".local/bin/hz-toggle"
+    ".local/bin/generate-snapshot"
 )
 
-# 2. System, kernel, boot & power configs (absolute paths)
 SYSTEM_FILES=(
     "/etc/environment"
     "/etc/fstab"

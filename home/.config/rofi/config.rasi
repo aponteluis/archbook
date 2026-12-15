@@ -3,7 +3,7 @@ configuration {
     show-icons: false;
     display-drun: "󰍉";
     drun-display-format: "{name}";
-    font: "JetBrainsMono Nerd Font 9";
+    font: "JetBrainsMono Nerd Font 8";
 }
 
 * {
@@ -16,9 +16,10 @@ configuration {
 }
 
 window {
-    width: 340px;
+    width: 280px;
     border: 1px;
     border-color: #262626;
+    border-radius: 5px;
     background-color: #111111;
 }
 
@@ -27,7 +28,7 @@ mainbox {
 }
 
 inputbar {
-    padding: 8px 10px;
+    padding: 6px 8px;
     background-color: #1a1a1a;
     children: [prompt, entry];
 }
@@ -35,7 +36,7 @@ inputbar {
 prompt {
     background-color: #1a1a1a;
     text-color: #b8bec6;
-    padding: 0px 8px 0px 0px;
+    padding: 0px 6px 0px 0px;
 }
 
 entry {
@@ -46,16 +47,17 @@ entry {
 }
 
 listview {
-    lines: 7;
+    lines: 6;
     columns: 1;
     fixed-height: false;
-    padding: 4px 0px;
+    padding: 3px;
 }
 
 element,
 element.normal.normal,
 element.alternate.normal {
-    padding: 6px 10px;
+    padding: 4px 8px;
+    border-radius: 3px;
     background-color: #111111;
     text-color: #888888;
 }

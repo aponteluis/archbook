@@ -1,0 +1,82 @@
+{
+    "logo": {
+        "type": "small",
+        "source": "arch",
+        "color": {
+            "1": "blue",
+            "2": "bright_black"
+        },
+        "padding": {
+            "top": 1,
+            "left": 1,
+            "right": 2
+        }
+    },
+    "display": {
+        "separator": " ",
+        "color": {
+            "keys": "blue",
+            "title": "blue"
+        },
+        "key": {
+            "width": 3
+        }
+    },
+    "modules": [
+        "title",
+        {
+            "type": "separator",
+            "string": "─"
+        },
+        {
+            "type": "os",
+            "key": "󰣇"
+        },
+        {
+            "type": "kernel",
+            "key": "󰒋"
+        },
+        {
+            "type": "uptime",
+            "key": "󰅐"
+        },
+        {
+            "type": "packages",
+            "key": "󰏖"
+        },
+        {
+            "type": "wm",
+            "key": "󱂬"
+        },
+        {
+            "type": "terminal",
+            "key": "󰆍"
+        },
+        {
+            "type": "cpu",
+            "key": "󰻠"
+        },
+        {
+            "type": "gpu",
+            "key": "󰍛"
+        },
+        {
+            "type": "memory",
+            "key": "󰘚"
+        },
+        {
+            "type": "disk",
+            "key": "󰋊",
+            "folders": "/"
+        },
+        {
+            "type": "battery",
+            "key": "󰁹"
+        },
+        "break",
+        {
+            "type": "colors",
+            "symbol": "circle"
+        }
+    ]
+}

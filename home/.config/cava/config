@@ -1,0 +1,26 @@
+[general]
+framerate = 30
+bars = 24
+autosens = 1
+sleep_timer = 5
+
+[input]
+method = pipewire
+source = auto
+
+[output]
+method = noncurses
+bar_width = 2
+bar_spacing = 1
+
+[color]
+gradient = 1
+gradient_count = 3
+gradient_color_1 = '#555555'
+gradient_color_2 = '#888888'
+gradient_color_3 = '#b8bec6'
+
+[smoothing]
+integral = 70
+monstercat = 1
+gravity = 120
