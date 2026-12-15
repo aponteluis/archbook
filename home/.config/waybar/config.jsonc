@@ -1,16 +1,20 @@
 {
     "layer": "top",
     "position": "top",
-    "height": 17,
+    "height": 16,
     "spacing": 0,
     "modules-left": ["sway/workspaces", "sway/mode", "sway/scratchpad"],
     "modules-center": ["sway/window"],
     "modules-right": [
+        "privacy",
+        "sway/language",
+        "custom/dunst",
         "idle_inhibitor",
         "network",
         "wireplumber",
         "backlight",
         "memory",
+        "disk",
         "temperature",
         "battery",
         "clock"
@@ -37,6 +41,35 @@
             "(.*) - LibreWolf": "$1",
             "^footclient$": "foot"
         }
+    },
+    "privacy": {
+        "icon-spacing": 4,
+        "icon-size": 12,
+        "transition-duration": 0,
+        "modules": [
+            {
+                "type": "screenshare",
+                "tooltip": true,
+                "tooltip-icon-size": 16
+            },
+            {
+                "type": "audio-in",
+                "tooltip": true,
+                "tooltip-icon-size": 16
+            }
+        ]
+    },
+    "sway/language": {
+        "format": "{short}",
+        "hide-single-layout": true,
+        "on-click": "swaymsg input type:keyboard xkb_switch_layout next"
+    },
+    "custom/dunst": {
+        "exec": "[ \"$(dunstctl is-paused 2>/dev/null)\" = true ] && echo '{\"text\":\"󰂛\",\"tooltip\":\"Do Not Disturb ON\",\"class\":\"paused\"}' || echo '{\"text\":\"󰂚\",\"tooltip\":\"Notifications ON\"}'",
+        "return-type": "json",
+        "interval": "once",
+        "signal": 8,
+        "on-click": "dunstctl set-paused toggle && pkill -RTMIN+8 waybar"
     },
     "idle_inhibitor": {
         "format": "{icon}",
@@ -79,6 +112,16 @@
         "tooltip-format": "{used:0.2f}G / {total:0.2f}G (SWAP {swapUsed:0.2f}G)",
         "on-click": "footclient -N -a waybar-float -T Monitor top"
     },
+    "disk": {
+        "interval": 300,
+        "paths": ["/"],
+        "states": {
+            "warning": 80,
+            "critical": 90
+        },
+        "format": "󰋊 {free}",
+        "tooltip-format": "{used} / {total} ({percentage_used}%)"
+    },
     "temperature": {
         "hwmon-path-abs": "/sys/devices/platform/coretemp.0/hwmon",
         "input-filename": "temp1_input",
@@ -104,6 +147,7 @@
     "clock": {
         "interval": 30,
         "format": "󰥔 {:%a %d %H:%M}",
+        "format-alt": "󰥔 {:%Y-%m-%d %H:%M}",
         "tooltip-format": "<tt><small>{calendar}</small></tt>",
         "calendar": {
             "mode": "month",

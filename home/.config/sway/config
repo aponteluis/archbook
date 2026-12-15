@@ -62,8 +62,9 @@ bindsym $mod+Shift+e exec /home/apo/.local/bin/power-menu
 bindsym $mod+Shift+minus move scratchpad
 bindsym $mod+minus scratchpad show
 
-bindsym Print exec grim - | wl-copy && notify-send "Screenshot" "Full screen copied to clipboard"
-bindsym $mod+Shift+s exec sh -c 'region=$(slurp -b 11111180 -c b8bec6 -w 1) && grim -g "$region" - | wl-copy && notify-send "Screenshot" "Area copied to clipboard"'
+bindsym Print exec grim -t png - | wl-copy -t image/png && notify-send "Screenshot" "Full screen copied to clipboard"
+bindsym $mod+p exec grim -t png - | wl-copy -t image/png && notify-send "Screenshot" "Full screen copied"
+bindsym $mod+Shift+s exec sh -c 'region=$(slurp -b 11111180 -c b8bec6 -w 1) && grim -t png -g "$region" - | wl-copy -t image/png && notify-send "Screenshot" "Area copied to clipboard"'
 bindsym $mod+Ctrl+s exec sh -c 'mkdir -p ~/Pictures/screenshots && region=$(slurp -b 11111180 -c b8bec6 -w 1) && grim -g "$region" ~/Pictures/screenshots/$(date +%Y%m%d_%H%M%S).png && notify-send "Screenshot" "Saved to Pictures/screenshots"'
 
 bindsym --locked XF86AudioRaiseVolume exec wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+
