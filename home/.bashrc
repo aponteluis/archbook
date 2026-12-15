@@ -11,9 +11,9 @@ __archbook_git() {
         if [[ -f "$dir/.git/HEAD" ]]; then
             read -r head < "$dir/.git/HEAD"
             if [[ "$head" == ref:\ refs/heads/* ]]; then
-                printf ' \001\e[38;2;119;119;119m\002%s\001\e[0m\002' "${head#ref: refs/heads/}"
+                printf ' \001\e[38;2;212;216;222m\002%s\001\e[0m\002' "${head#ref: refs/heads/}"
             else
-                printf ' \001\e[38;2;119;119;119m\002%s\001\e[0m\002' "${head:0:7}"
+                printf ' \001\e[38;2;212;216;222m\002%s\001\e[0m\002' "${head:0:7}"
             fi
             return
         fi
@@ -21,4 +21,5 @@ __archbook_git() {
     done
 }
 
-PS1='\[\e[38;2;184;190;198m\]\W\[\e[0m\]$(__archbook_git) \[\e[38;2;119;119;119m\]❯\[\e[0m\] '
+PS1='\[\e[38;2;255;255;255m\]\W\[\e[0m\]$(__archbook_git) \[\e[38;2;212;216;222m\]❯\[\e[0m\] '
+alias fastfetch='fetch'

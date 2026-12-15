@@ -9,6 +9,8 @@ dunst
 earlyoom
 efibootmgr
 fastfetch
+fetch-git
+fetch-git-debug
 file-roller
 foot
 git
