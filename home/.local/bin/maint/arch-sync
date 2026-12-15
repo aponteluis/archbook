@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-exec "$HOME/Projects/archbook/sync.sh" "$@"
+exec "$HOME/Projects/archbook/scripts/sync.sh" "$@"
