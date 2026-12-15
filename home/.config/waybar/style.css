@@ -16,9 +16,9 @@ window#waybar {
 }
 
 tooltip {
-    background-color: rgba(17, 17, 17, 0.75);
+    background-color: rgba(17, 17, 17, 0.9);
     color: #ffffff;
-    border: 1px solid rgba(38, 38, 38, 0.8);
+    border: 1px solid rgba(38, 38, 38, 0.9);
     border-radius: 4px;
 }
 
@@ -39,7 +39,7 @@ tooltip label {
 }
 
 #workspaces button:hover {
-    background-color: rgba(17, 17, 17, 0.08);
+    background-color: rgba(17, 17, 17, 0.9);
     color: #111111;
     box-shadow: none;
     text-shadow: none;
