@@ -17,8 +17,8 @@ check_unit() {
     local scope="$1" unit="$2" want_enabled="$3" want_active="$4"
     local en act flag=""
     [ "$scope" = "user" ] && flag="--user"
-    en=$(systemctl$flag is-enabled "$unit" 2>/dev/null || true)
-    act=$(systemctl$flag is-active "$unit" 2>/dev/null || true)
+    en=$(systemctl $flag is-enabled "$unit" 2>/dev/null || true)
+    act=$(systemctl $flag is-active "$unit" 2>/dev/null || true)
     [ -z "$en" ] && en="not-found"
     [ -z "$act" ] && act="inactive"
 
