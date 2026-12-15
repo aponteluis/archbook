@@ -20,7 +20,7 @@ window {
     border: 1px;
     border-color: #262626cc;
     border-radius: 5px;
-    background-color: #11111180;
+    background-color: #111111bf;
 }
 
 mainbox {
