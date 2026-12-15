@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+before=$(df -h / | awk 'NR==2 {print $4}')
+echo "Free space before: $before"
+
+sudo paccache -rk2
+sudo paccache -ruk0
+
+mapfile -t orphans < <(pacman -Qtdq 2>/dev/null || true)
+if [ "${#orphans[@]}" -gt 0 ]; then
+    printf 'Orphaned packages: %s\n' "${orphans[*]}"
+    read -rp "Remove orphans? [y/N] " ans
+    if [[ "$ans" =~ ^[Yy]$ ]]; then
+        sudo pacman -Rns --noconfirm "${orphans[@]}"
+    fi
+else
+    echo "No orphaned packages."
+fi
+
+sudo journalctl --vacuum-size=30M
+if [ -d "$HOME/.cache/thumbnails" ]; then
+    rm -rf "$HOME/.cache/thumbnails"/*
+fi
+sudo fstrim -v /
+
+after=$(df -h / | awk 'NR==2 {print $4}')
+echo "Free space after:  $after"

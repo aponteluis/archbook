@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+sudo pacman -Syu
+
+pacfiles=$(find /etc \( -name '*.pacnew' -o -name '*.pacsave' \) 2>/dev/null || true)
+if [ -n "$pacfiles" ]; then
+    echo "Config files needing review:"
+    echo "$pacfiles"
+else
+    echo "No .pacnew/.pacsave files."
+fi
+
+if [ ! -d "/usr/lib/modules/$(uname -r)" ]; then
+    echo "Kernel updated: reboot recommended."
+fi
+
+echo "Failed system units: $(systemctl --failed --no-legend | wc -l)"
+echo "Failed user units:   $(systemctl --user --failed --no-legend | wc -l)"

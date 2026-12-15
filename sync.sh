@@ -17,12 +17,17 @@ HOME_FILES=(
     ".config/gtk-3.0/settings.ini"
     ".config/gtk-4.0/settings.ini"
     ".config/xdg-desktop-portal/sway-portals.conf"
-    ".local/bin/sysdump"
-    ".local/bin/verify-archbook"
     ".local/bin/audio-cycle"
     ".local/bin/power-menu"
     ".local/bin/hz-toggle"
-    ".local/bin/generate-snapshot"
+    ".local/bin/maint/arch-clean"
+    ".local/bin/maint/arch-update"
+    ".local/bin/maint/arch-health"
+    ".local/bin/maint/arch-sync"
+    ".local/bin/maint/sysdump"
+    ".local/bin/maint/verify-archbook"
+    ".local/bin/maint/audit-archbook"
+    ".local/bin/maint/generate-snapshot"
 )
 
 SYSTEM_FILES=(

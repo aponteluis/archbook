@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "=== Storage ==="
+df -h / /boot
+echo "Caches: $(du -sh /var/cache/pacman/pkg "$HOME/.cache" 2>/dev/null | awk '{print $2": "$1}' | paste -sd ' | ' -)"
+
+echo ""
+echo "=== Memory & ZRAM ==="
+free -h
+zramctl --output NAME,ALGORITHM,DISKSIZE,DATA,COMPR,TOTAL
+
+echo ""
+echo "=== Thermal & Battery ==="
+for z in /sys/devices/platform/coretemp.0/hwmon/hwmon*/temp1_input; do
+    if [ -r "$z" ]; then
+        awk '{printf "CPU Temp: %.1f C\n", $1/1000}' "$z"
+        break
+    fi
+done
+
+for b in /sys/class/power_supply/BAT*; do
+    [ -d "$b" ] || continue
+    cap=$(cat "$b/capacity" 2>/dev/null || echo "?")
+    stat=$(cat "$b/status" 2>/dev/null || echo "?")
+    cyc=$(cat "$b/cycle_count" 2>/dev/null || echo "N/A")
+    if [ -r "$b/energy_full" ] && [ -r "$b/energy_full_design" ]; then
+        health=$(awk -v f="$(cat "$b/energy_full")" -v d="$(cat "$b/energy_full_design")" 'BEGIN {printf "%.1f%%", (f/d)*100}')
+    elif [ -r "$b/charge_full" ] && [ -r "$b/charge_full_design" ]; then
+        health=$(awk -v f="$(cat "$b/charge_full")" -v d="$(cat "$b/charge_full_design")" 'BEGIN {printf "%.1f%%", (f/d)*100}')
+    else
+        health="N/A"
+    fi
+    echo "Battery:  ${cap}% (${stat}) | Health: ${health} | Cycles: ${cyc}"
+    break
+done
+
+echo ""
+echo "=== Systemd & Boot ==="
+systemd-analyze | head -n 1
+echo "Failed system: $(systemctl --failed --no-legend | wc -l) | Failed user: $(systemctl --user --failed --no-legend | wc -l)"
+echo "Boot errors:   $(journalctl -b -p err --no-pager -q | wc -l)"

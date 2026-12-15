@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+
+OUT="$HOME/archbook_audit.md"
+REPO="$HOME/Projects/archbook"
+
+{
+echo "# Archbook Audit Report"
+echo "- **Date:** $(date '+%Y-%m-%d %H:%M:%S %Z')"
+echo ""
+
+echo "## 1. Sync Preview (Live System vs ~/Projects/archbook)"
+echo '```text'
+if [ -d "$REPO/home" ]; then
+    changed=0
+    while IFS= read -r repo_file; do
+        rel="${repo_file#$REPO/home/}"
+        live="$HOME/$rel"
+        if [ ! -f "$live" ]; then
+            echo "[MISSING LIVE] ~/$rel"
+            changed=1
+        elif ! diff -q "$repo_file" "$live" >/dev/null 2>&1; then
+            echo "[MODIFIED] ~/$rel"
+            diff -u --label "repo/$rel" --label "live/$rel" "$repo_file" "$live"
+            changed=1
+        fi
+    done < <(find "$REPO/home" -type f | sort)
+    [ "$changed" -eq 0 ] && echo "OK: All tracked home/ files match the repo."
+else
+    echo "Repo not found at $REPO"
+fi
+echo '```'
+echo ""
+
+echo "## 2. Untracked Binaries & Config Directories (Curl Program Check)"
+echo '```text'
+echo "--- ~/.local/bin ---"
+ls -la "$HOME/.local/bin" 2>/dev/null || echo "Empty"
+echo "--- /usr/local/bin ---"
+ls -la /usr/local/bin 2>/dev/null || echo "Empty"
+echo "--- ~/.config entries ---"
+ls -1 "$HOME/.config" 2>/dev/null || echo "Empty"
+echo "--- Recently modified files in ~ (last 24h, excluding cache/Projects) ---"
+find "$HOME" -maxdepth 3 -mtime -1 \
+    -not -path "$HOME/.cache*" \
+    -not -path "$HOME/Projects*" \
+    -not -path "$HOME/.local/share*" \
+    -not -path "$HOME/.librewolf*" \
+    -printf "%TY-%Tm-%Td %TH:%TM  %p\n" 2>/dev/null | sort -r | head -n 30
+echo '```'
+echo ""
+
+echo "## 3. Shell Startup Files (~/.bashrc & ~/.bash_profile)"
+echo '```bash'
+echo "# === ~/.bash_profile ==="
+cat "$HOME/.bash_profile" 2>/dev/null || echo "Missing"
+echo "# === ~/.bashrc ==="
+cat "$HOME/.bashrc" 2>/dev/null || echo "Missing"
+echo '```'
+echo ""
+
+echo "## 4. Bluetooth & Audio State"
+echo '```text'
+rfkill -o TYPE,SOFT,HARD,DEVICE 2>/dev/null
+echo "--- Paired & Connected Bluetooth Devices ---"
+bluetoothctl devices Paired 2>/dev/null || echo "None"
+echo "Connected:"
+bluetoothctl devices Connected 2>/dev/null || echo "None"
+echo "--- Active PipeWire Sinks ---"
+wpctl status 2>/dev/null | sed -n '/├─ Sinks:/,/├─ Sources:/p'
+echo '```'
+echo ""
+
+echo "## 5. System Health, New Packages & Listening Ports"
+echo '```text'
+echo "Failed system units: $(systemctl --failed --no-legend | wc -l)"
+echo "Failed user units:   $(systemctl --user --failed --no-legend | wc -l)"
+if [ -f "$REPO/system/inventory/pkglist-explicit.txt" ]; then
+    echo "--- Newly installed explicit packages since last sync ---"
+    comm -13 "$REPO/system/inventory/pkglist-explicit.txt" <(pacman -Qqe | sort) || true
+fi
+echo "--- Listening sockets (TCP/UDP) ---"
+ss -tuln 2>/dev/null
+echo '```'
+} > "$OUT"
+
+cat "$OUT"
+echo ""
+echo "=========================================="
+echo "Saved audit to: $OUT"
+if [ -n "${WAYLAND_DISPLAY:-}" ] && command -v wl-copy >/dev/null; then
+    wl-copy < "$OUT"
+    echo "Copied audit to clipboard (Ctrl+V to paste)."
+fi

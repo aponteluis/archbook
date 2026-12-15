@@ -1,6 +1,6 @@
 [[ $- != *i* ]] && return
 
-export PATH="$HOME/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.local/bin/maint:$PATH"
 
 alias ls='ls --color=auto'
 alias grep='grep --color=auto'
