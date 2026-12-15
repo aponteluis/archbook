@@ -56,6 +56,7 @@ waybar
 webkit2gtk-4.1
 wireplumber
 wl-clipboard
+wlsunset
 xdg-desktop-portal-gtk
 xdg-desktop-portal-wlr
 zram-generator

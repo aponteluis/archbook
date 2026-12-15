@@ -16,6 +16,8 @@ HOME_FILES=(
     ".config/cava/config"
     ".config/gtk-3.0/settings.ini"
     ".config/gtk-4.0/settings.ini"
+    ".config/gtk-3.0/gtk.css"
+    ".config/gtk-4.0/gtk.css"
     ".config/xdg-desktop-portal/sway-portals.conf"
     ".local/bin/audio-cycle"
     ".local/bin/power-menu"

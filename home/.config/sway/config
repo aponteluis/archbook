@@ -15,8 +15,8 @@ output * bg /home/apo/Pictures/wallpapers/wallpaper.png fill
 
 default_border pixel 1
 default_floating_border pixel 1
-gaps inner 2
-gaps outer 2
+gaps inner 4
+gaps outer 4
 smart_borders on
 smart_gaps on
 
@@ -48,6 +48,7 @@ exec swayidle -w \
 bindswitch --reload --locked lid:on exec $lock
 
 exec foot --server
+exec wlsunset -t 4200 -T 6500 -S 07:00 -s 19:00
 exec wl-paste --type text --watch cliphist -max-items 50 store
 exec wl-paste --type image --watch cliphist -max-items 25 store
 
@@ -137,6 +138,8 @@ bindsym $mod+r mode "resize"
 seat seat0 xcursor_theme Adwaita 16
 bindsym $mod+Shift+r exec /home/apo/.local/bin/hz-toggle
 
+seat seat0 hide_cursor 3000
+seat seat0 hide_cursor when-typing enable
 bar {
     swaybar_command waybar
 }

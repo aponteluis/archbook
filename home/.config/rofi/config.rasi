@@ -7,8 +7,8 @@ configuration {
 }
 
 * {
-    background-color: #111111;
-    text-color: #cccccc;
+    background-color: transparent;
+    text-color: #f2f2f2;
     border-radius: 0px;
     margin: 0px;
     padding: 0px;
@@ -18,9 +18,9 @@ configuration {
 window {
     width: 280px;
     border: 1px;
-    border-color: #262626;
+    border-color: #262626cc;
     border-radius: 5px;
-    background-color: #111111;
+    background-color: #11111180;
 }
 
 mainbox {
@@ -29,21 +29,19 @@ mainbox {
 
 inputbar {
     padding: 6px 8px;
-    background-color: #1a1a1a;
+    background-color: #11111140;
     children: [prompt, entry];
 }
 
 prompt {
-    background-color: #1a1a1a;
-    text-color: #b8bec6;
+    text-color: #ffffff;
     padding: 0px 6px 0px 0px;
 }
 
 entry {
-    background-color: #1a1a1a;
     text-color: #ffffff;
     placeholder: "Search...";
-    placeholder-color: #555555;
+    placeholder-color: #cccccc;
 }
 
 listview {
@@ -58,13 +56,13 @@ element.normal.normal,
 element.alternate.normal {
     padding: 4px 8px;
     border-radius: 3px;
-    background-color: #111111;
-    text-color: #888888;
+    background-color: transparent;
+    text-color: #e0e0e0;
 }
 
 element.selected.normal {
-    background-color: #1a1a1a;
-    text-color: #b8bec6;
+    background-color: #ffffff26;
+    text-color: #ffffff;
 }
 
 element-text {

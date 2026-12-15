@@ -154,10 +154,10 @@
             "mode-mon-col": 3,
             "on-scroll": 1,
             "format": {
-                "months": "<span color='#cccccc'><b>{}</b></span>",
-                "days": "<span color='#cccccc'>{}</span>",
-                "weekdays": "<span color='#888888'><b>{}</b></span>",
-                "today": "<span color='#b8bec6'><b><u>{}</u></b></span>"
+                "months": "<span color='#ffffff'><b>{}</b></span>",
+                "days": "<span color='#f2f2f2'>{}</span>",
+                "weekdays": "<span color='#d0d0d0'><b>{}</b></span>",
+                "today": "<span color='#ffffff'><b><u>{}</u></b></span>"
             }
         },
         "actions": {

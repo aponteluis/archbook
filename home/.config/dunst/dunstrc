@@ -4,7 +4,7 @@
     width = 220
     height = (0, 60)
     origin = top-right
-    offset = (6, 22)
+    offset = (6, 20)
     notification_limit = 3
     progress_bar = true
     progress_bar_height = 3
@@ -12,7 +12,7 @@
     padding = 5
     horizontal_padding = 8
     frame_width = 1
-    frame_color = "#262626"
+    frame_color = "#262626cc"
     separator_color = frame
     font = JetBrainsMono Nerd Font 8
     format = "<b>%s</b>\n%b"
@@ -20,21 +20,21 @@
     icon_position = off
 
 [urgency_low]
-    background = "#111111"
-    foreground = "#888888"
-    frame_color = "#262626"
+    background = "#11111180"
+    foreground = "#e0e0e0"
+    frame_color = "#262626cc"
     highlight = "#b8bec6"
     timeout = 3
 
 [urgency_normal]
-    background = "#111111"
-    foreground = "#cccccc"
-    frame_color = "#b8bec6"
-    highlight = "#b8bec6"
+    background = "#11111180"
+    foreground = "#ffffff"
+    frame_color = "#b8bec6cc"
+    highlight = "#ffffff"
     timeout = 4
 
 [urgency_critical]
-    background = "#1a1a1a"
+    background = "#1a1a1a99"
     foreground = "#ffffff"
     frame_color = "#cc6666"
     highlight = "#cc6666"
