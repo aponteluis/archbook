@@ -34,7 +34,7 @@ is_sensitive() {
     echo "# Archbook Full System & Config Audit"
     echo
     echo "- **Generated:** $(date -Iseconds)"
-    echo "- **Host / Kernel:** $(hostname) | $(uname -r)"
+    echo "- **Host / Kernel:** $(uname -n) | $(uname -r)"
     echo "- **Repo:** \`$REPO\` (\`$(git -C "$REPO" rev-parse --short HEAD)\` on \`$(git -C "$REPO" branch --show-current)\`)"
     echo
     echo "## 1. Hardware, Kernel & Memory"
