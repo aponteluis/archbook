@@ -1,8 +1,8 @@
-# archbook
+# ARCHBOOK
 
-Arch Linux + Sway dotfiles and system configs for a Google Meep Chromebook.
+Arch Linux + Sway
 
-## Specs
+## Chromebook specs
 
 - **Device:** Google Meep (rev3) Chromebook
 - **CPU:** Intel Celeron N4000 (2 cores @ 2.60 GHz)
