@@ -18,7 +18,7 @@ Arch Linux + Sway dotfiles and system configs for a Google Meep Chromebook.
 ## Setup
 
 ```bash
-git clone [https://github.com/aponteluis/archbook.git](https://github.com/aponteluis/archbook.git) ~/Projects/archbook
+git clone https://github.com/aponteluis/archbook.git ~/Projects/archbook
 cd ~/Projects/archbook
 ./scripts/setup.sh --dry-run
 ./scripts/setup.sh

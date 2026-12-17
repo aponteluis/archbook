@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+url="$(wl-paste --no-newline 2>/dev/null || true)"
+if [[ ! "$url" =~ ^https?:// ]]; then
+    notify-send -a "mpv" -u low "mpv" "Clipboard does not contain a URL"
+    exit 1
+fi
+
+notify-send -a "mpv" -u low "mpv" "Opening stream..."
+exec mpv "$url"

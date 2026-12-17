@@ -121,7 +121,7 @@ deploy_home() {
     fi
 
     if [ "$DRY_RUN" -eq 0 ]; then
-        mkdir -p "$HOME/Pictures/wallpapers" "$HOME/Pictures/screenshots" "$HOME/Pictures/recordings" "$HOME/Videos/recordings" "$HOME/.local/bin/maint"
+        mkdir -p "$HOME/Pictures/wallpapers" "$HOME/Pictures/screenshots" "$HOME/Pictures/recordings" "$HOME/Videos/recordings" "$HOME/Pictures/Camera" "$HOME/Videos/Camera" "$HOME/.local/bin/maint"
     fi
 
     local src rel dst

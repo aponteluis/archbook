@@ -11,7 +11,7 @@ fi
 
 lang_for() {
     case "${1##*/}" in
-        *.sh|*.bash|.bashrc|.bash_profile|power-menu|screen-rec|hz-toggle|audio-cycle|arch-audit) echo "bash" ;;
+        *.sh|*.bash|.bashrc|.bash_profile|power-menu|screen-rec|hz-toggle|audio-cycle|arch-audit|bt-jlab|mpv-clip) echo "bash" ;;
         *.jsonc|*.json) echo "jsonc" ;;
         *.css) echo "css" ;;
         *.rasi) echo "css" ;;
@@ -79,7 +79,10 @@ is_sensitive() {
 import json, sys
 for o in json.load(sys.stdin):
     m = o.get("current_mode") or {}
-    print(f"Output: {o.get(\"name\")} | {m.get(\"width\")}x{m.get(\"height\")}@{m.get(\"refresh\",0)/1000:.2f}Hz | scale={o.get(\"scale\")} | active={o.get(\"active\")}")
+    name, w, h = o.get("name"), m.get("width"), m.get("height")
+    hz = m.get("refresh", 0) / 1000
+    scale, active = o.get("scale"), o.get("active")
+    print(f"Output: {name} | {w}x{h}@{hz:.2f}Hz | scale={scale} | active={active}")
 ' 2>/dev/null || true
         echo '```'
         echo

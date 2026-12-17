@@ -18,6 +18,7 @@ grim
 gst-plugin-pipewire
 gst-plugins-good
 gvfs
+imv
 intel-media-driver
 intel-ucode
 iwd
@@ -30,6 +31,7 @@ libva-utils
 linux-firmware-intel
 linux-lts
 mkinitcpio
+mpv
 nano
 noto-fonts
 noto-fonts-emoji
@@ -42,6 +44,7 @@ pipewire-pulse
 playerctl
 rofi
 slurp
+snapshot
 sof-firmware
 sudo
 sway
@@ -62,4 +65,8 @@ wl-clipboard
 wlsunset
 xdg-desktop-portal-gtk
 xdg-desktop-portal-wlr
+xdg-utils
+yt-dlp
+zathura
+zathura-pdf-mupdf
 zram-generator

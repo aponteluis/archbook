@@ -1,0 +1,23 @@
+set font "JetBrainsMono Nerd Font 8"
+set selection-clipboard clipboard
+set window-title-basename true
+set statusbar-home-tilde true
+set adjust-open "width"
+
+set default-bg "#111111"
+set default-fg "#cccccc"
+set statusbar-bg "#161616"
+set statusbar-fg "#cccccc"
+set inputbar-bg "#161616"
+set inputbar-fg "#ffffff"
+set notification-bg "#161616"
+set notification-fg "#cccccc"
+set notification-error-bg "#1a1a1a"
+set notification-error-fg "#cc6666"
+set highlight-color "#b8bec6"
+set highlight-active-color "#ffffff"
+
+set recolor true
+set recolor-keephue true
+set recolor-lightcolor "#111111"
+set recolor-darkcolor "#cccccc"
