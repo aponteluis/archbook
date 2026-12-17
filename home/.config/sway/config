@@ -145,3 +145,6 @@ seat seat0 hide_cursor when-typing enable
 bar {
     swaybar_command waybar
 }
+
+# On-demand Bluetooth toggle (JLab GO Air Pop)
+bindsym $mod+Shift+b exec ~/.local/bin/bt-jlab

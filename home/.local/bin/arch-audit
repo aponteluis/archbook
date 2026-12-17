@@ -1,0 +1,138 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO="${ARCHBOOK_REPO:-$HOME/Projects/archbook}"
+OUT="${1:-$HOME/archbook-audit.md}"
+
+if [ ! -d "$REPO/.git" ]; then
+    echo "Error: Git repo not found at $REPO" >&2
+    exit 1
+fi
+
+lang_for() {
+    case "${1##*/}" in
+        *.sh|*.bash|.bashrc|.bash_profile|power-menu|screen-rec|hz-toggle|audio-cycle|arch-audit) echo "bash" ;;
+        *.jsonc|*.json) echo "jsonc" ;;
+        *.css) echo "css" ;;
+        *.rasi) echo "css" ;;
+        *.ini|dunstrc) echo "ini" ;;
+        *.conf|config) echo "conf" ;;
+        *.md) echo "markdown" ;;
+        *.service|*.timer) echo "ini" ;;
+        *) echo "text" ;;
+    esac
+}
+
+is_sensitive() {
+    case "$1" in
+        *.key|*.pem|*.psk|*secret*|*token*|*credentials*|*.env|*id_ed25519*|*id_rsa*) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+{
+    echo "# Archbook Full System & Config Audit"
+    echo
+    echo "- **Generated:** $(date -Iseconds)"
+    echo "- **Host / Kernel:** $(hostname) | $(uname -r)"
+    echo "- **Repo:** \`$REPO\` (\`$(git -C "$REPO" rev-parse --short HEAD)\` on \`$(git -C "$REPO" branch --show-current)\`)"
+    echo
+    echo "## 1. Hardware, Kernel & Memory"
+    echo '```text'
+    echo "=== CPU ==="
+    lscpu | grep -E 'Model name|CPU\(s\):|Thread|Core|MHz' || true
+    echo
+    echo "=== Memory & ZRAM ==="
+    free -h || true
+    zramctl 2>/dev/null || true
+    echo
+    echo "=== Disk ==="
+    df -h / /boot 2>/dev/null || df -h /
+    echo
+    echo "=== Kernel Cmdline ==="
+    cat /proc/cmdline
+    echo '```'
+    echo
+    echo "## 2. Boot, Services & Packages"
+    echo '```text'
+    echo "=== Boot Time ==="
+    systemd-analyze 2>/dev/null || true
+    systemd-analyze blame --no-pager 2>/dev/null | head -n 12 || true
+    echo
+    echo "=== Enabled System Units ==="
+    systemctl list-unit-files --state=enabled --no-pager --no-legend 2>/dev/null | awk '{print $1}' | sort || true
+    echo
+    echo "=== Enabled User Units ==="
+    systemctl --user list-unit-files --state=enabled --no-pager --no-legend 2>/dev/null | awk '{print $1}' | sort || true
+    echo
+    echo "=== Explicit Native Packages (pacman -Qenq) ==="
+    pacman -Qenq 2>/dev/null | paste -sd ' ' - || true
+    echo
+    echo "=== Foreign / AUR Packages (pacman -Qemq) ==="
+    pacman -Qemq 2>/dev/null | paste -sd ' ' - || true
+    echo '```'
+    echo
+    if [ -n "${SWAYSOCK:-}" ] && command -v swaymsg >/dev/null 2>&1; then
+        echo "## 3. Live Sway Display & Input State"
+        echo '```text'
+        swaymsg -t get_outputs --raw | python3 -c '
+import json, sys
+for o in json.load(sys.stdin):
+    m = o.get("current_mode") or {}
+    print(f"Output: {o.get(\"name\")} | {m.get(\"width\")}x{m.get(\"height\")}@{m.get(\"refresh\",0)/1000:.2f}Hz | scale={o.get(\"scale\")} | active={o.get(\"active\")}")
+' 2>/dev/null || true
+        echo '```'
+        echo
+    fi
+
+    echo "## 4. Git Repository State"
+    echo '```text'
+    git -C "$REPO" status -sb
+    echo
+    git -C "$REPO" log -n 5 --oneline
+    echo
+    echo "=== Tracked File Tree ==="
+    git -C "$REPO" ls-files
+    echo '```'
+    echo
+    echo "## 5. Repository Configs & Scripts"
+    echo
+
+    while IFS= read -r rel; do
+        full="$REPO/$rel"
+        [ -f "$full" ] || continue
+
+        if is_sensitive "$rel"; then
+            echo "### \`$rel\` (skipped: sensitive filename pattern)"
+            echo
+            continue
+        fi
+
+        if [ ! -s "$full" ]; then
+            echo "### \`$rel\` (empty file)"
+            echo
+            continue
+        fi
+
+        if ! grep -Iq . "$full"; then
+            echo "### \`$rel\` (skipped: binary file, $(du -h "$full" | cut -f1))"
+            echo
+            continue
+        fi
+
+        lang="$(lang_for "$rel")"
+        echo "### \`$rel\`"
+        echo "\`\`\`\`${lang}"
+        cat "$full"
+        [ "$(tail -c 1 "$full" | wc -l)" -eq 0 ] && echo
+        echo '````'
+        echo
+    done < <(git -C "$REPO" ls-files | sort)
+} > "$OUT"
+
+bytes=$(wc -c < "$OUT")
+lines=$(wc -l < "$OUT")
+est_tokens=$(( bytes / 4 ))
+
+echo "[OK] Audit bundle written to: $OUT"
+echo "     Size: $(du -h "$OUT" | cut -f1) | Lines: $lines | Est. tokens: ~${est_tokens}"

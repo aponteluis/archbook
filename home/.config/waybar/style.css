@@ -147,3 +147,9 @@ tooltip label {
     color: #111111;
     font-weight: 700;
 }
+
+#custom-rec {
+    color: #cc6666;
+    font-weight: bold;
+    padding: 0 6px;
+}

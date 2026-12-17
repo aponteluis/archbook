@@ -3,7 +3,7 @@
     "position": "top",
     "height": 16,
     "spacing": 0,
-    "modules-left": ["sway/workspaces", "sway/mode", "sway/scratchpad"],
+    "modules-left": ["sway/workspaces", "sway/mode", "sway/scratchpad", "custom/rec"],
     "modules-center": ["sway/window"],
     "modules-right": [
         "privacy",
@@ -166,5 +166,13 @@
             "on-scroll-up": "shift_up",
             "on-scroll-down": "shift_down"
         }
+    }
+    ,
+    "custom/rec": {
+        "exec": "pgrep -x wf-recorder >/dev/null && echo '󰑊 REC' || true",
+        "interval": "once",
+        "signal": 9,
+        "tooltip": false,
+        "on-click": "pkill -INT -x wf-recorder"
     }
 }

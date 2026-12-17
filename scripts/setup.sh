@@ -60,7 +60,7 @@ backup_system() {
 
 is_blocked_system_file() {
     case "$1" in
-        etc/fstab|etc/kernel/cmdline|boot/*) return 0 ;;
+        etc/fstab|etc/kernel/cmdline|etc/sudoers.d/*|boot/*) return 0 ;;
         *) return 1 ;;
     esac
 }
@@ -121,7 +121,7 @@ deploy_home() {
     fi
 
     if [ "$DRY_RUN" -eq 0 ]; then
-        mkdir -p "$HOME/Pictures/wallpapers" "$HOME/Pictures/screenshots" "$HOME/.local/bin/maint"
+        mkdir -p "$HOME/Pictures/wallpapers" "$HOME/Pictures/screenshots" "$HOME/Pictures/recordings" "$HOME/Videos/recordings" "$HOME/.local/bin/maint"
     fi
 
     local src rel dst

@@ -1,4 +1,3 @@
-bluetooth.service
 earlyoom.service
 fstrim.timer
 getty@.service

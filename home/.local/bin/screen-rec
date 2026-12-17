@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+signal_bar() {
+    pkill -RTMIN+9 waybar 2>/dev/null || true
+}
+
+if pgrep -x wf-recorder >/dev/null; then
+    pkill -INT -x wf-recorder
+    exit 0
+fi
+
+trap signal_bar EXIT
+
+mode="${1:-gif}"
+ts="$(date +%Y%m%d_%H%M%S)"
+enc_args=(-c h264_vaapi -d /dev/dri/renderD128 -r 60)
+
+case "$mode" in
+    gif)
+        region=$(slurp -b 11111180 -c b8bec6 -w 1) || exit 0
+        region=$(awk -F'[, x]' '{ w=$3-($3%2); h=$4-($4%2); if (w>=2 && h>=2) printf "%d,%d %dx%d", $1, $2, w, h }' <<< "$region")
+        [ -n "$region" ] || exit 0
+
+        mkdir -p "$HOME/Pictures/recordings"
+        tmp_mp4="/tmp/screen-rec-${ts}.mp4"
+        out_gif="$HOME/Pictures/recordings/${ts}.gif"
+
+        dunstctl close-all 2>/dev/null || true
+        sleep 0.15
+        (sleep 0.25; signal_bar) &
+        wf-recorder "${enc_args[@]}" -g "$region" -f "$tmp_mp4" || true
+        signal_bar
+
+        [ -s "$tmp_mp4" ] || exit 0
+        notify-send -a "Recorder" -u low "Encoding GIF" "Optimizing 50 FPS palette..."
+        ffmpeg -y -v error -i "$tmp_mp4" \
+            -vf "fps=50,scale='min(960,iw)':-1:flags=lanczos,split[s0][s1];[s0]palettegen=stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=3:diff_mode=rectangle" \
+            -loop 0 "$out_gif"
+        rm -f "$tmp_mp4"
+        notify-send -a "Recorder" -u low "GIF Saved" "Pictures/recordings/${ts}.gif"
+        ;;
+    mp4)
+        mkdir -p "$HOME/Videos/recordings"
+        out_mp4="$HOME/Videos/recordings/${ts}.mp4"
+
+        dunstctl close-all 2>/dev/null || true
+        sleep 0.15
+        (sleep 0.25; signal_bar) &
+        wf-recorder "${enc_args[@]}" -f "$out_mp4" || true
+        signal_bar
+
+        [ -s "$out_mp4" ] && notify-send -a "Recorder" -u low "Video Saved (60 FPS)" "Videos/recordings/${ts}.mp4"
+        ;;
+    *)
+        echo "Usage: screen-rec [gif|mp4]" >&2
+        exit 1
+        ;;
+esac

@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+MAC="8F:6B:60:BF:64:B7"
+NAME="JLab GO Air Pop"
+
+if systemctl is-active --quiet bluetooth.service; then
+    bluetoothctl disconnect "$MAC" >/dev/null 2>&1 || true
+    sudo -n /usr/bin/systemctl stop bluetooth.service
+    rfkill block bluetooth 2>/dev/null || true
+    notify-send -a "Bluetooth" -u low "Bluetooth Off" "$NAME disconnected & daemon stopped"
+    exit 0
+fi
+
+rfkill unblock bluetooth 2>/dev/null || true
+sudo -n /usr/bin/systemctl start bluetooth.service
+
+for _ in $(seq 1 15); do
+    bluetoothctl show 2>/dev/null | grep -q "Controller" && break
+    sleep 0.2
+done
+
+bluetoothctl power on >/dev/null 2>&1 || true
+notify-send -a "Bluetooth" -u low "Bluetooth On" "Connecting $NAME..."
+
+if timeout 10 bluetoothctl connect "$MAC" >/dev/null 2>&1; then
+    notify-send -a "Bluetooth" -u low "Bluetooth Connected" "$NAME ready"
+else
+    notify-send -a "Bluetooth" -u low "Bluetooth Ready" "$NAME not in range (press Mod+Shift+b to turn off)"
+fi
