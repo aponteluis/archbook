@@ -28,6 +28,7 @@ Outside `pacman`: `librewolf` (`media.av1.enabled = false` in `about:config`), `
 - `home/`: dotfiles and `~/.local/bin` scripts
 - `system/`: `/etc` configs, `/boot/loader/loader.conf`, package and service lists
 - `scripts/`: `setup.sh` and `sync.sh`
+- `docs/`: [keybinds & scripts](docs/keybinds.md), [system tuning](docs/tuning.md)
 
 ## Before setup
 
