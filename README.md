@@ -4,6 +4,8 @@ Arch Linux + Sway configs for daily use on an HP Chromebook x360 11 G2 EE (Googl
 
 Built to keep a 4 GB / 32 GB passive Celeron usable without XWayland, swap stalls, or wasting eMMC space.
 
+![archbook demo](assets/demo.gif)
+
 ## Specs
 
 - **Device:** Google Meep (rev3) Chromebook
@@ -22,6 +24,7 @@ Outside `pacman`: `librewolf` (`media.av1.enabled = false` in `about:config`), `
 
 ## Layout
 
+- `assets/`: README Media (GIFs, screenshots, etc).
 - `home/`: dotfiles and `~/.local/bin` scripts
 - `system/`: `/etc` configs, `/boot/loader/loader.conf`, package and service lists
 - `scripts/`: `setup.sh` and `sync.sh`
