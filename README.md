@@ -1,4 +1,4 @@
-# ARCHBOOK
+# HP Chromebook x360 11 G2 EE
 
 Arch Linux + Sway
 
